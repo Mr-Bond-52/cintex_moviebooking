@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - CineTix</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-row">
+        <a class="logo" href="/">Cine<span>Tix</span></a>
+        <form class="search" method="get" action="/" role="search">
+            <input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="Search by movie, genre, language or cast" aria-label="Search movies" />
+            <button type="submit">Search</button>
+        </form>
+        <nav class="main-nav">
+            <a href="/">Movies</a>
+            <a href="/my-bookings">My bookings</a>
+            <a href="/admin">Admin</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="container">CineTix is a demo booking site. Movies, theatres and prices are sample data.</div>
+</footer>
+</body>
+</html>

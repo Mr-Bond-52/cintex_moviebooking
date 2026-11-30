@@ -1,0 +1,12 @@
+@{
+    var path = Context.Request.Path;
+    string Active(string p) => path.StartsWithSegments(p) ? "active" : "";
+}
+<div class="admin-bar">
+    <h1>Admin</h1>
+    <nav class="subnav">
+        <a class="@(path == "/admin" || path.StartsWithSegments("/admin/movie") ? "active" : "")" href="/admin">Movies</a>
+        <a class="@Active("/admin/theatres")" href="/admin/theatres">Theatres and showtimes</a>
+        <a class="@Active("/admin/bookings")" href="/admin/bookings">Bookings</a>
+    </nav>
+</div>

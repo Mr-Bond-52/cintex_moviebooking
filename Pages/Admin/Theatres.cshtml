@@ -1,0 +1,103 @@
+@page "/admin/theatres"
+@inject DataStore Db
+@functions {
+    public IActionResult OnPostAddTheatre(string name, string location)
+    {
+        if (!string.IsNullOrWhiteSpace(name)) Db.AddTheatre(name, location);
+        return RedirectToPage();
+    }
+
+    public IActionResult OnPostDeleteTheatre(int id)
+    {
+        Db.DeleteTheatre(id);
+        return RedirectToPage();
+    }
+
+    public IActionResult OnPostAddShow(int movieId, int theatreId, DateTime startTime, decimal price)
+    {
+        Db.AddShow(movieId, theatreId, startTime, price);
+        return RedirectToPage();
+    }
+
+    public IActionResult OnPostDeleteShow(int id)
+    {
+        Db.DeleteShow(id);
+        return RedirectToPage();
+    }
+}
+@{
+    ViewData["Title"] = "Admin - Theatres and showtimes";
+    var theatres = Db.Theatres();
+    var movies = Db.SearchMovies(null, null).OrderBy(m => m.Title).ToList();
+    var movieNames = movies.ToDictionary(m => m.Id, m => m.Title);
+    var theatreNames = theatres.ToDictionary(t => t.Id, t => t.Name);
+    var shows = Db.AllShows().Where(s => s.StartTime >= DateTime.Today).ToList();
+}
+<partial name="_AdminNav" />
+
+<h2>Theatres</h2>
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Name</th><th>Location</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var t in theatres)
+        {
+            <tr>
+                <td>@t.Name</td>
+                <td>@t.Location</td>
+                <td class="actions">
+                    <form method="post" asp-page-handler="DeleteTheatre" asp-route-id="@t.Id">
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<form method="post" asp-page-handler="AddTheatre" class="inline-form">
+    <label>Theatre name <input type="text" name="name" required maxlength="80" /></label>
+    <label>Location <input type="text" name="location" maxlength="80" /></label>
+    <button type="submit" class="btn">Add theatre</button>
+</form>
+
+<h2>Showtimes</h2>
+<form method="post" asp-page-handler="AddShow" class="inline-form">
+    <label>Movie
+        <select name="movieId" required>
+            @foreach (var m in movies) { <option value="@m.Id">@m.Title</option> }
+        </select>
+    </label>
+    <label>Theatre
+        <select name="theatreId" required>
+            @foreach (var t in theatres) { <option value="@t.Id">@t.Name</option> }
+        </select>
+    </label>
+    <label>Date and time <input type="datetime-local" name="startTime" value="@DateTime.Today.AddDays(1).AddHours(18).ToString("yyyy-MM-dd'T'HH:mm")" required /></label>
+    <label>Ticket price (₹) <input type="number" name="price" value="250" min="1" step="10" required /></label>
+    <button type="submit" class="btn">Add showtime</button>
+</form>
+
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Movie</th><th>Theatre</th><th>Date</th><th>Time</th><th class="num">Price</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in shows)
+        {
+            <tr>
+                <td>@movieNames.GetValueOrDefault(s.MovieId)</td>
+                <td>@theatreNames.GetValueOrDefault(s.TheatreId)</td>
+                <td>@s.StartTime.ToString("ddd, dd MMM")</td>
+                <td>@s.StartTime.ToString("hh:mm tt")</td>
+                <td class="num">₹@s.Price.ToString("0")</td>
+                <td class="actions">
+                    <form method="post" asp-page-handler="DeleteShow" asp-route-id="@s.Id">
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

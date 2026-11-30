@@ -1,0 +1,18 @@
+@model Movie
+<article class="movie-card">
+    <a href="/movie/@Model.Id"><partial name="_Poster" model="Model" /></a>
+    <div class="movie-card-body">
+        <h3><a href="/movie/@Model.Id">@Model.Title</a></h3>
+        <p class="muted">@Model.Genre</p>
+        <p class="muted">@Model.Language</p>
+        <p class="rating">@Model.RatingText</p>
+        @if (Model.IsReleased)
+        {
+            <a class="btn btn-block" href="/movie/@Model.Id">Book Now</a>
+        }
+        else
+        {
+            <span class="btn btn-block btn-disabled">Releases @Model.ReleaseDate.ToString("dd MMM")</span>
+        }
+    </div>
+</article>

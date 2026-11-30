@@ -1,0 +1,42 @@
+@page "/admin"
+@inject DataStore Db
+@functions {
+    public IActionResult OnPostDelete(int id)
+    {
+        Db.DeleteMovie(id);
+        return RedirectToPage();
+    }
+}
+@{
+    ViewData["Title"] = "Admin - Movies";
+    var movies = Db.SearchMovies(null, null).OrderBy(m => m.Title).ToList();
+}
+<partial name="_AdminNav" />
+
+<p><a class="btn" href="/admin/movie">Add movie</a></p>
+
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Title</th><th>Genre</th><th>Language</th><th>Duration</th><th>Rating</th><th>Release</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var m in movies)
+        {
+            <tr>
+                <td><a href="/movie/@m.Id">@m.Title</a></td>
+                <td>@m.Genre</td>
+                <td>@m.Language</td>
+                <td>@m.DurationText</td>
+                <td>@m.RatingText</td>
+                <td>@m.ReleaseDate.ToString("dd MMM yyyy")</td>
+                <td class="actions">
+                    <a class="btn btn-small btn-outline" href="/admin/movie/@m.Id">Edit</a>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@m.Id">
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<p class="muted">Deleting a movie also removes its showtimes. Past bookings are kept.</p>

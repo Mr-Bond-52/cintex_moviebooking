@@ -1,0 +1,56 @@
+@page "/admin/movie/{id:int?}"
+@inject DataStore Db
+@functions {
+    [BindProperty] public Movie Movie { get; set; }
+
+    public IActionResult OnGet(int? id)
+    {
+        if (id.HasValue)
+        {
+            Movie = Db.GetMovie(id.Value);
+            if (Movie == null) return NotFound();
+        }
+        else
+        {
+            Movie = new Movie { Language = "English", DurationMinutes = 120, ReleaseDate = DateOnly.FromDateTime(DateTime.Today) };
+        }
+        return Page();
+    }
+
+    public IActionResult OnPost()
+    {
+        if (string.IsNullOrWhiteSpace(Movie?.Title))
+            ModelState.AddModelError("Movie.Title", "Title is required.");
+        if (!ModelState.IsValid) return Page();
+        Db.SaveMovie(Movie);
+        return Redirect("/admin");
+    }
+}
+@{ ViewData["Title"] = Movie.Id == 0 ? "Add movie" : "Edit movie"; }
+<partial name="_AdminNav" />
+
+<h2>@(Movie.Id == 0 ? "Add movie" : "Edit movie")</h2>
+@if (!ModelState.IsValid) { <p class="error">Please check the form: every field must have a valid value.</p> }
+
+<form method="post" class="form form-wide">
+    <input type="hidden" name="Movie.Id" value="@Movie.Id" />
+    <label>Title <input type="text" name="Movie.Title" value="@Movie.Title" required maxlength="120" /></label>
+    <label>Description <textarea name="Movie.Description" rows="4">@Movie.Description</textarea></label>
+    <div class="form-row">
+        <label>Genre <input type="text" name="Movie.Genre" value="@Movie.Genre" placeholder="Drama, Thriller" /></label>
+        <label>Language <input type="text" name="Movie.Language" value="@Movie.Language" required /></label>
+    </div>
+    <div class="form-row">
+        <label>Duration (minutes) <input type="number" name="Movie.DurationMinutes" value="@Movie.DurationMinutes" min="1" max="600" required /></label>
+        <label>Rating (0 to 10) <input type="number" name="Movie.Rating" value="@Movie.Rating.ToString("0.0")" min="0" max="10" step="0.1" required /></label>
+        <label>Release date <input type="date" name="Movie.ReleaseDate" value="@Movie.ReleaseDate.ToString("yyyy-MM-dd")" required /></label>
+    </div>
+    <label>Director <input type="text" name="Movie.Director" value="@Movie.Director" /></label>
+    <label>Cast <input type="text" name="Movie.Cast" value="@Movie.Cast" placeholder="Comma separated names" /></label>
+    <label>Poster image URL <input type="url" name="Movie.PosterUrl" value="@Movie.PosterUrl" placeholder="https://..." /></label>
+    <p class="muted">Leave the poster URL empty to show a title poster.</p>
+    <p>
+        <button type="submit" class="btn">Save movie</button>
+        <a class="btn btn-outline" href="/admin">Cancel</a>
+    </p>
+</form>

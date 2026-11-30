@@ -1,0 +1,11 @@
+@model Movie
+@if (!string.IsNullOrWhiteSpace(Model.PosterUrl))
+{
+    <img class="poster" src="@Model.PosterUrl" alt="@Model.Title poster" />
+}
+else
+{
+    <div class="poster poster-fallback" style="--h:@((Model.Id * 47) % 360)" role="img" aria-label="@Model.Title poster">
+        <span>@Model.Title</span>
+    </div>
+}
